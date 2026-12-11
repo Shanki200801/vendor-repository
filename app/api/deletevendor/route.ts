@@ -1,6 +1,9 @@
+import { requireSession, pickVendor } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 
 export async function DELETE(req: Request) {
+  const denied = await requireSession();
+  if (denied) return denied;
   const data = await req.json();
   const { id } = data;
 

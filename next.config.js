@@ -5,29 +5,28 @@ const nextConfig = {
     NEXT_PUBLIC_NEXTAPP_URL: "https://vendor-repository.vercel.app",
   },
   reactStrictMode: true,
-  swcMinify: true,
+  poweredByHeader: false,
   images: {
-    domains: ["lh3.googleusercontent.com", "vercel.com"],
+    remotePatterns: [
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
+      { protocol: "https", hostname: "vercel.com" },
+    ],
   },
   async headers() {
     return [
       {
-        // Apply these headers to all routes in your application.
-        source: "/(.*)",
+        source: "/:path*",
         headers: [
-          {
-            key: "Cache-Control",
-            value: "no-cache, no-store, must-revalidate",
-          },
-          {
-            key: "Pragma",
-            value: "no-cache",
-          },
-          {
-            key: "Expires",
-            value: "0",
-          },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],
+      },
+      {
+        // Vendor data (incl. bank details) must never be cached by browsers/CDNs.
+        source: "/api/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
       },
     ];
   },

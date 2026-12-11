@@ -1,6 +1,9 @@
+import { requireSession, pickVendor } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 
 export async function PUT(req: Request) {
+  const denied = await requireSession();
+  if (denied) return denied;
   const data = await req.json();
   const { id } = data;
   // console.log(data, "api request made and inside body");
@@ -9,7 +12,7 @@ export async function PUT(req: Request) {
     where: {
       id: id,
     },
-    data: data,
+    data: pickVendor(data),
   });
 
   return new Response(JSON.stringify(vendor), {

@@ -1,7 +1,10 @@
+import { requireSession, pickVendor } from "@/lib/auth";
 import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/lib/prisma";
 
 export async function POST(req: Request) {
+  const denied = await requireSession();
+  if (denied) return denied;
   const data = await req.json();
   const {
     vendor_name,
@@ -31,7 +34,7 @@ export async function POST(req: Request) {
   }
 
   const result = await prisma.vendor.create({
-    data: data,
+    data: pickVendor(data),
   });
   return new Response(JSON.stringify(result), {
     status: 200,

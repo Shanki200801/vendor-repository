@@ -1,30 +1,20 @@
 import { getServerSession } from "next-auth/next";
 import { redirect } from "next/navigation";
-import React, { useState } from "react";
-import { authOptions } from "../api/auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth";
+import prisma from "@/lib/prisma";
 import DemoPage from "./pagee";
-import { env } from "process";
+
+export const dynamic = "force-dynamic";
 
 const Page = async () => {
   const session = await getServerSession(authOptions);
   if (!session) {
     redirect("/");
   }
-  console.log(
-    `${process.env.NEXT_PUBLIC_NEXTAPP_URL}/api/getvendors?${Date.now()}`,
-  );
-  const fetchData = async () => {
-    const data = await fetch(
-      `${process.env.NEXT_PUBLIC_NEXTAPP_URL}/api/getvendors?${Date.now()}`,
-      {
-        method: "GET",
-        headers: {},
-        cache: "no-store",
-      },
-    );
-    return data.json();
-  };
-  const initialData = await fetchData();
+  // Query directly: the API routes require the user's session cookie, which a
+  // server-side fetch to our own URL would not forward.
+  const vendors = await prisma.vendor.findMany();
+  const initialData = JSON.parse(JSON.stringify(vendors));
 
   return <DemoPage initialdata={initialData} />;
 };

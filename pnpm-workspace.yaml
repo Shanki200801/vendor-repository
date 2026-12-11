@@ -1,0 +1,8 @@
+onlyBuiltDependencies:
+  - "@prisma/client"
+  - "@prisma/engines"
+  - prisma
+overrides:
+  postcss-selector-parser: ^7.1.0
+  effect: ^3.22.1
+  deepmerge-ts: ^8.0.0
